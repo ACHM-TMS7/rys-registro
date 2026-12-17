@@ -511,17 +511,18 @@ function analizarCam(){
   var bx=Math.round(W*0.06/1.12), by=Math.round(H*0.06/1.12), lados=0;
   var bandaV=function(x0){ var t=0,n=0; for(var y=by;y<H-by;y++) for(var dx=-3;dx<=3;dx++){ var x=x0+dx; if(x<1||x>=W-1) continue; t+=Math.abs(g[y*W+x+1]-g[y*W+x-1]); n++; } return t/Math.max(1,n); };
   var bandaH=function(y0){ var t=0,n=0; for(var x=bx;x<W-bx;x++) for(var dy=-3;dy<=3;dy++){ var y=y0+dy; if(y<1||y>=H-1) continue; t+=Math.abs(g[(y+1)*W+x]-g[(y-1)*W+x]); n++; } return t/Math.max(1,n); };
-  [bandaV(bx),bandaV(W-bx),bandaH(by),bandaH(H-by)].forEach(function(e){ if(e>9) lados++; });
+  [bandaV(bx),bandaV(W-bx),bandaH(by),bandaH(H-by)].forEach(function(e){ if(e>6) lados++; });
   var mov=0; if(CAMD.prev && CAMD.prev.length===g.length){ for(var i=0;i<g.length;i+=7) mov+=Math.abs(g[i]-CAMD.prev[i]); mov/=g.length/7; } else mov=99; CAMD.prev=g;
   var msg='', c='casi';
   if(q.luz<60) msg='Hace falta más luz';
   else if(q.reflejo>0.03) msg='Hay reflejo: inclina un poco el documento';
-  else if(lados<3) { msg='Acerca o aleja el documento hasta que llene el recuadro'; c=''; }
-  else if(mov>7) msg='Mantén quieto el teléfono…';
-  else if(q.nitidez<60) msg='Enfocando…';
+  else if(lados<2) { msg='Acerca o aleja el documento hasta que llene el recuadro'; c=''; }
+  else if(mov>14) msg='Mantén quieto el teléfono…';
+  else if(q.nitidez<30) msg='Enfocando…';
+  if(msg && Date.now()-CAMD.ini>6000 && lados>=2 && q.luz>=60 && q.reflejo<=0.03 && q.nitidez>=20) msg=''; // después de 6 s se toma si lo básico está bien
   if(msg){ CAMD.ok=0; estadoCam(Date.now()-CAMD.ini>9000 && !/luz|reflejo/.test(msg) ? msg+' · o toca el botón para tomarla' : msg, c); return; }
   CAMD.ok++; estadoCam('¡Perfecto! No te muevas…','bien');
-  if(CAMD.ok>=5) capturarDoc();
+  if(CAMD.ok>=3) capturarDoc();
 }
 function capturarDoc(){
   var v=$('cdVid'), r=rectGuia(0.03); if(!r) return;
