@@ -276,9 +276,9 @@ var EXEC='https://script.google.com/macros/s/AKfycbwUT9ObWhX3BAbQOnuGKciIATplVhV
 var Q=new URLSearchParams(location.search);
 var S={folio:(Q.get('folio')||'').replace(/[^A-Z0-9-]/gi,'').toUpperCase(), clave:(Q.get('k')||'').replace(/[^a-z0-9]/gi,''),
   reg:(Q.get('r')||'').replace(/[^a-z0-9]/gi,''), regOk:false, cartel:Q.has('cartel')?'1':'', aviso:'', url:location.origin+location.pathname, docInfo:{}, recl:[]};
-function mkRun(){ var ok=function(){}, fail=function(){};
-  var p={withSuccessHandler:function(f){ok=f;return p;}, withFailureHandler:function(f){fail=f;return p;}};
-  return new Proxy(p,{get:function(t,n){ if(n in t) return t[n]; return function(){ var args=[].slice.call(arguments);
+function mkRun(){ var ok=function(){}, fail=function(){}, px;
+  var p={withSuccessHandler:function(f){ok=f;return px;}, withFailureHandler:function(f){fail=f;return px;}};
+  return px=new Proxy(p,{get:function(t,n){ if(n in t) return t[n]; return function(){ var args=[].slice.call(arguments);
     fetch(EXEC,{method:'POST',body:JSON.stringify({fn:n,args:args})}).then(function(r){return r.json();})
       .then(function(j){ if(j.ok) ok(j.data); else fail(new Error(j.error)); })
       .catch(function(){ fail(new Error('No hay conexión con el servidor. Revisa tu señal e intenta de nuevo.')); }); }; }}); }
