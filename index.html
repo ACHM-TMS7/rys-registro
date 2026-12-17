@@ -73,8 +73,8 @@ textarea{min-height:90px;resize:vertical}
 #cdFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}#cdFlash.on{opacity:.85;transition:none}
 .cdTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#fff;background:linear-gradient(rgba(0,0,0,.6),transparent)}
 .cdTop button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
-.guia{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:3px solid rgba(255,255,255,.85);transition:border-color .2s}
-.guia.card{width:86vw;height:calc(86vw / 1.586);max-width:560px;max-height:353px}.guia.hojaD{height:68vh;width:calc(68vh * .77);max-width:88vw}
+.guia{background:transparent!important;padding:0!important;margin:0!important;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:3px solid rgba(255,255,255,.85);transition:border-color .2s}
+.guia.gcard{width:86vw;height:calc(86vw / 1.586);max-width:560px;max-height:353px}.guia.hojaD{height:68vh;width:calc(68vh * .77);max-width:88vw}
 .guia.casi{border-color:#f0a531}.guia.bien{border-color:#2ecc71}
 .guia i{position:absolute;width:26px;height:26px;border:4px solid #fff;border-radius:3px}.guia i:nth-child(1){top:-6px;left:-6px;border-right:0;border-bottom:0}.guia i:nth-child(2){top:-6px;right:-6px;border-left:0;border-bottom:0}.guia i:nth-child(3){bottom:-6px;left:-6px;border-right:0;border-top:0}.guia i:nth-child(4){bottom:-6px;right:-6px;border-left:0;border-top:0}
 .guia.bien i{border-color:#2ecc71}
@@ -267,7 +267,7 @@ textarea{min-height:90px;resize:vertical}
 <div id="toast"></div>
 <div id="camDoc"><video id="cdVid" playsinline autoplay muted></video><div id="cdFlash"></div>
   <div class="cdTop"><b id="cdTit"></b><button type="button" onclick="cerrarCam()" aria-label="Cerrar">×</button></div>
-  <div id="cdGuia" class="guia card"><i></i><i></i><i></i><i></i></div>
+  <div id="cdGuia" class="guia gcard"><i></i><i></i><i></i><i></i></div>
   <div class="cdBot"><p id="cdMsg"></p><button type="button" class="disp" onclick="capturarDoc()" aria-label="Tomar foto"></button><span class="small" style="color:#ddd">Se toma sola cuando el documento está dentro y se ve nítido</span></div></div>
 
 <script>
@@ -477,7 +477,7 @@ function abrirCamDoc(){
     CAMD.s=s; CAMD.ok=0; CAMD.prev=null; CAMD.ini=Date.now();
     $('cdTit').textContent=$('hTit').textContent; $('camDoc').classList.add('on'); $('hoja').classList.remove('on');
     var v=$('cdVid'); v.srcObject=s; v.play && v.play();
-    $('cdGuia').className='guia '+(esTarjeta(k)?'card':'hojaD'); estadoCam('Coloca el documento dentro del recuadro','');
+    $('cdGuia').className='guia '+(esTarjeta(k)?'gcard':'hojaD'); estadoCam('Coloca el documento dentro del recuadro','');
     clearInterval(CAMD.t); CAMD.t=setInterval(analizarCam,160);
   }).catch(sinCamDoc);
 }
