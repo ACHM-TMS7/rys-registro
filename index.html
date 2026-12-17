@@ -312,9 +312,12 @@ function arrancar(){
   if (S.regOk) return ver('v-reg');
   ver('v-sinqr');
 }
-carga(true,'Cargando…');
-google.script.run.withSuccessHandler(function(x){ carga(false); S.regOk=x.regOk; S.aviso=x.aviso; S.docInfo=x.docInfo; S.recl=x.recl; arrancar(); })
-  .withFailureHandler(function(e){ carga(false); arrancar(); toast(e.message,'err'); }).inicio(S.reg);
+var listo=false; carga(true,'Cargando…');
+var tIni=setTimeout(function(){ if(listo) return; listo=true; carga(false); try{ arrancar(); }catch(e){} toast('La conexión está lenta. Si no carga, recarga la página.','err'); }, 20000);
+try {
+  google.script.run.withSuccessHandler(function(x){ if(listo) return; listo=true; clearTimeout(tIni); carga(false); S.regOk=x.regOk; S.aviso=x.aviso; S.docInfo=x.docInfo; S.recl=x.recl; arrancar(); })
+    .withFailureHandler(function(e){ if(listo) return; listo=true; clearTimeout(tIni); carga(false); arrancar(); toast(e.message,'err'); }).inicio(S.reg);
+} catch(e) { listo=true; clearTimeout(tIni); carga(false); arrancar(); }
 
 function prevDocs(){ var t=segVal('tipo'), D=S.docInfo||{}, req=[], opc=[];
   Object.keys(D).forEach(function(k){ if(k==='otro'||k==='ine_r'||k==='lic_r') return; if(k==='lic_e'&&t!=='Academia') return;
