@@ -104,6 +104,8 @@ textarea{min-height:90px;resize:vertical}
   <h2>Escanea el QR del cartel</h2>
   <p>Para registrarte, escanea con la cámara de tu celular el código QR que está en el cartel de Reclutamiento de Grupo TMS.</p>
   <p class="small">Si ya te registraste, abre el QR personal que te dimos al terminar tu registro.</p>
+  <div id="guardadoSin"></div>
+  <div class="aviso-fin"><b>¿Perdiste tu QR?</b><br>Escanea otra vez el QR del cartel y regístrate con el <b>mismo número de celular</b>: recuperamos tu mismo expediente y te damos tu QR de nuevo.</div>
 </section>
 
 <!-- 1 · cartel (solo Jefe de RYS) -->
@@ -130,6 +132,10 @@ textarea{min-height:90px;resize:vertical}
     <button class="btn" onclick="window.print()">Imprimir cartel / banner</button>
     <a class="btn ok" id="cWa" href="#" target="_blank">Mandar registro por WhatsApp a un aspirante</a>
     <button class="btn sec" onclick="bajarQR()">Descargar imagen del QR (para mandarla o para el banner)</button>
+    <label>Link del QR de registro (para copiar y pegar)</label>
+    <input type="text" id="cLink" readonly onclick="this.select()">
+    <button class="btn sec" onclick="copiarCartel()">Copiar link</button>
+    <p class="small">Este equipo recuerda el cartel: la próxima vez que abras el link del cartel aparece directo, sin PIN. <a href="#" onclick="olvidarCartel();return false">Olvidar en este equipo</a></p>
     <p class="small">El mismo QR sirve para el banner y para mandarlo antes por WhatsApp. Si llegara a circular donde no debe, ejecuta <b>cambiarClaveCartel</b> en el script y vuelve a imprimir: el QR anterior deja de funcionar.</p>
   </div>
 </section>
@@ -137,6 +143,7 @@ textarea{min-height:90px;resize:vertical}
 <!-- 2 · registro -->
 <section id="v-reg" class="hide">
   <div class="card">
+    <div id="guardadoReg"></div>
     <h2>Registro de aspirante</h2>
     <label>Nombre(s)</label><input type="text" id="nombre" autocomplete="given-name">
     <div class="row">
@@ -183,10 +190,20 @@ textarea{min-height:90px;resize:vertical}
   <p class="small">Toma captura de pantalla de este QR. En cada etapa (entrevista, manejo, médico…) el personal de TMS lo escaneará para registrar tu avance.</p>
   <a class="btn" id="okMio" href="#">Ver mi avance y subir documentos</a>
   <a class="btn sec" id="okWa" href="#" target="_blank">Enviármelo por WhatsApp</a>
+  <button class="btn sec" onclick="bajarMiQR('qrPersonal')">Guardar imagen de mi QR</button>
+  <p class="small">Tu QR también queda guardado en este celular: cada vez que abras esta página aparecerá el botón <b>"Ver mi QR"</b>.</p>
 </section>
 
 <!-- 4 · página personal del aspirante -->
 <section id="v-mio" class="hide">
+  <div class="card" id="mioQrCard" style="text-align:center">
+    <h2 style="margin-bottom:4px">Mi QR</h2>
+    <p class="small" style="margin-top:0">Muéstralo en cada etapa para que el personal de TMS registre tu avance.</p>
+    <div class="qr" id="mioQr"></div>
+    <p style="font-weight:bold;margin:6px 0" id="mioQrFolio"></p>
+    <button class="btn sec" onclick="bajarMiQR('mioQr')">Guardar imagen de mi QR</button>
+    <a class="btn sec" id="mioQrWa" href="#" target="_blank">Enviármelo por WhatsApp</a>
+  </div>
   <div class="card">
     <h2 id="mioNom">Tu proceso</h2>
     <div id="mioEst" class="small"></div>
@@ -307,7 +324,8 @@ function arrancar(){
   $('reclutador').innerHTML='<option value="">Elige…</option>'+(S.recl||[]).map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'<option value="No sé">No sé / no me acuerdo</option>';
   seg('vRes'); seg('reing'); seg('fam'); $('fam').addEventListener('click',function(){ $('famBox').classList.toggle('hide', segVal('fam')!=='Sí'); }); $('cargaLogo').src=document.querySelector('header img').src;
   if (S.aviso) $('avisoLink').href = S.aviso; else $('avisoLink').removeAttribute('href');
-  if (S.cartel) return ver('v-cartelpin');
+  if (S.cartel) { var cu=lee('tms_rys_cartel'); return cu ? pintaCartel(cu) : ver('v-cartelpin'); }
+  avisoGuardado('guardadoSin'); avisoGuardado('guardadoReg');
   if (S.folio && S.clave) return cargarMio();
   if (S.regOk) return ver('v-reg');
   ver('v-sinqr');
@@ -326,9 +344,23 @@ function prevDocs(){ var t=segVal('tipo'), D=S.docInfo||{}, req=[], opc=[];
   $('docsPrev').classList.remove('hide'); }
 /* ---------- cartel ---------- */
 function abrirCartel(){
-  run('linkCartel', [$('cpin').value], function(u){ ver('v-cartel'); qr($('qrCartel'), u, 300);
-    $('cWa').href='https://wa.me/?text='+encodeURIComponent('Hola, gracias por tu interés en ser operador de Grupo TMS. Regístrate aquí (toma 3 minutos y necesitas tomarte una foto en ese momento): '+u);
-  }, function(e){ msg('cmsg', e); });
+  run('linkCartel', [$('cpin').value], function(u){ guarda('tms_rys_cartel', u); pintaCartel(u); }, function(e){ msg('cmsg', e); });
+}
+function pintaCartel(u){ ver('v-cartel'); qr($('qrCartel'), u, 300); $('cLink').value=u;
+  $('cWa').href='https://wa.me/?text='+encodeURIComponent('Hola, gracias por tu interés en ser operador de Grupo TMS. Regístrate aquí (toma 3 minutos y necesitas tomarte una foto en ese momento): '+u);
+}
+function copiarCartel(){ var i=$('cLink'); i.select(); try{ navigator.clipboard.writeText(i.value); }catch(e){ document.execCommand('copy'); } alert('Link copiado'); }
+function olvidarCartel(){ borra('tms_rys_cartel'); location.href=S.url+'?cartel=1'; }
+/* ---------- QR personal guardado en el celular ---------- */
+function guarda(k,v){ try{ localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); }catch(e){} }
+function lee(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function borra(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function miGuardado(){ try{ var x=JSON.parse(lee('tms_rys_mio')||'null'); return x&&x.link?x:null; }catch(e){ return null; } }
+function avisoGuardado(id){ var g=miGuardado(); if(!g||!$(id)) return;
+  $(id).innerHTML='<div class="aviso-fin" style="margin-bottom:12px"><b>Ya te registraste en este celular'+(g.nombre?', '+esc(g.nombre):'')+'.</b><br>Folio '+esc(g.folio)+'<a class="btn" href="'+esc(g.link)+'">📱 Ver mi QR</a></div>';
+}
+function bajarMiQR(id){ var c=$(id).querySelector('canvas'), im=$(id).querySelector('img');
+  var a=document.createElement('a'); a.download='Mi QR Grupo TMS.png'; a.href=c?c.toDataURL('image/png'):(im?im.src:''); if(a.href) a.click();
 }
 function bajarQR(){
   var c=$('qrCartel').querySelector('canvas'), im=$('qrCartel').querySelector('img');
@@ -380,6 +412,7 @@ function registrar(){
     $('okTit').textContent = r.retomado ? '¡Bienvenido de nuevo, '+r.nombre+'!' : '¡Listo, '+r.nombre+'!';
     $('okTxt').textContent = r.retomado ? 'Ya tenías un registro con nosotros: retomamos tu mismo expediente (intento '+r.intento+'). Este es tu nuevo QR personal; el anterior ya no sirve.' : 'Tu registro quedó guardado. Este es tu QR personal:';
     $('okFolio').textContent='Folio '+r.folio; qr($('qrPersonal'), r.link, 220);
+    guarda('tms_rys_mio',{folio:r.folio, link:r.link, nombre:r.nombre});
     $('okMio').href=r.link; $('okWa').href='https://wa.me/?text='+encodeURIComponent('Mi QR de Grupo TMS (folio '+r.folio+'): '+r.link);
     ver('v-ok');
   },function(e){ $('bReg').disabled=false; $('bReg').textContent='Registrarme'; msg('rmsg',e); });
@@ -390,6 +423,10 @@ function cargarMio(){
   ver('v-mio'); $('mioNom').textContent='Cargando…';
   run('estado',[S.folio,S.clave],function(r){
     TIPOS=r.tiposDoc; $('mioNom').textContent='Hola, '+r.nombre;
+    var miLink=S.url+'?folio='+encodeURIComponent(S.folio)+'&k='+encodeURIComponent(S.clave);
+    var g0=miGuardado(); if(g0 && g0.folio===S.folio) guarda('tms_rys_mio',{folio:S.folio, link:miLink, nombre:r.nombre});   // solo en el celular del propio aspirante
+    qr($('mioQr'), miLink, 230); $('mioQrFolio').textContent='Folio '+S.folio;
+    $('mioQrWa').href='https://wa.me/?text='+encodeURIComponent('Mi QR de Grupo TMS (folio '+S.folio+'): '+miLink);
     $('mioEst').textContent='Folio '+S.folio+' · '+r.tipo+' · '+r.estado;
     var nc = r.estado==='No continúa';
     $('mioAnillo').innerHTML = nc ? '' : anillo(r.pct, r.estado==='Contratado' ? '¡Proceso completo! Bienvenido a Grupo TMS' : 'Llevas '+r.hechas+' de '+r.total+' etapas');
