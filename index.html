@@ -23,7 +23,9 @@ textarea{min-height:90px;resize:vertical}
 .btn:disabled{opacity:.5}
 .seg{display:flex;gap:8px}.seg button{flex:1 1 45%;padding:12px;border:1px solid #c7cfdb;border-radius:8px;background:#fff;font-size:15px}
 .seg button.on{background:var(--az2);color:#fff;border-color:var(--az2)}
+.idg{margin:10px 0}.idb{display:flex;gap:8px;margin-top:6px}.idx{flex:1 1 45%;position:relative;border:1px dashed #c7cfdb;border-radius:8px;padding:12px;text-align:center;font-size:15px;cursor:pointer;background:#fff;overflow:hidden}.idx input{position:absolute;inset:0;opacity:0;cursor:pointer}.idx.ok{border:2px solid #14833b;background:#effaf2;color:#14833b;font-weight:bold}
 .seg button.on.no{background:#5b5650;border-color:#5b5650}
+#okIdEst{background:#f6f1ea;color:#1c1416}
 .msg{padding:10px 12px;border-radius:8px;font-size:14px;margin-top:10px;display:none}
 .msg.err{display:block;background:#fde8ea;color:#8a1520}.msg.ok{display:block;background:#e5f5ea;color:#0d5e2a}.msg.info{display:block;background:#eaf0fb;color:var(--az)}
 .cam{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:3/4;max-height:420px;margin:auto}
@@ -170,13 +172,32 @@ textarea{min-height:90px;resize:vertical}
     <label>¿Cómo vienes?</label>
     <div class="seg" id="tipo"><button type="button" data-v="Academia">Academia (sin experiencia)</button><button type="button" data-v="Directo">Directo (con licencia federal)</button></div>
     <div id="docsPrev" class="prevdocs hide"></div>
-    <label>Flota o vacante (si la sabes)</label><input type="text" id="flota">
+    <label>Flota o vacante (escríbela como la viste en el anuncio)</label><input type="text" id="flota" placeholder="Ej. operador Costco, foráneo, patio…">
     <label>¿Quién te atendió? (reclutador)</label><select id="reclutador"></select>
     <label>¿Has trabajado antes en Grupo TMS?</label>
     <div class="seg" id="reing"><button type="button" data-v="No">No</button><button type="button" data-v="Sí">Sí</button></div>
     <label>¿Tienes familiares trabajando en Grupo TMS?</label>
     <div class="seg" id="fam"><button type="button" data-v="No">No</button><button type="button" data-v="Sí">Sí</button></div>
     <div id="famBox" class="hide"><label>¿En qué área o flota trabaja tu familiar?</label><input type="text" id="famArea" placeholder="Ej. operador de Costco, oficina de Nóminas…"></div>
+    <label>¿Alguien que trabaja en Grupo TMS te recomendó? <span class="small">(Recomienda y Gana)</span></label>
+    <div class="seg" id="recom"><button type="button" data-v="No">No</button><button type="button" data-v="Sí">Sí</button></div>
+    <div id="recBox" class="hide">
+      <label>Nombre de quien te recomendó</label><input type="text" id="recNom" placeholder="Nombre y apellido">
+      <label>Su número de empleado (si lo sabes)</label><input type="text" id="recNum" inputmode="numeric" maxlength="12">
+      <p class="small">Si no lo sabes ahorita, déjalo en blanco y díselo a tu reclutador.</p>
+    </div>
+    <label>¿Qué día te vas a presentar en TMS?</label><input type="date" id="fechaPres">
+  </div>
+  <div class="card">
+    <h2>Tu identificación</h2>
+    <p class="small">Sube <b>al menos una</b>: tu INE o tu licencia. Con ella vigilancia te deja pasar el día que te presentes. Tómale foto completa, sin reflejo.</p>
+    <div class="idg"><b>INE</b>
+      <div class="idb"><label class="idx" id="lb_ine_f"><input type="file" accept="image/*,application/pdf" capture="environment" data-k="ine_f"><span>📷 Frente</span></label>
+      <label class="idx" id="lb_ine_r"><input type="file" accept="image/*,application/pdf" capture="environment" data-k="ine_r"><span>📷 Reverso</span></label></div></div>
+    <div class="idg"><b>Licencia de manejo</b>
+      <div class="idb"><label class="idx" id="lb_lic_f"><input type="file" accept="image/*,application/pdf" capture="environment" data-k="lic_f"><span>📷 Frente</span></label>
+      <label class="idx" id="lb_lic_r"><input type="file" accept="image/*,application/pdf" capture="environment" data-k="lic_r"><span>📷 Reverso</span></label></div></div>
+    <div id="idmsg" class="msg"></div>
   </div>
   <div class="card">
     <h2>Tu foto</h2>
@@ -349,7 +370,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arrancar(){
   seg('tipo'); $('tipo').addEventListener('click', prevDocs);
   $('reclutador').innerHTML='<option value="">Elige…</option>'+(S.recl||[]).map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'<option value="No sé">No sé / no me acuerdo</option>';
-  seg('vRes'); seg('reing'); seg('fam'); $('fam').addEventListener('click',function(){ $('famBox').classList.toggle('hide', segVal('fam')!=='Sí'); }); $('cargaLogo').src=document.querySelector('header img').src;
+  seg('vRes'); seg('reing'); seg('fam'); seg('recom'); $('recom').addEventListener('click',function(){ $('recBox').classList.toggle('hide', segVal('recom')!=='Sí'); }); prepID(); $('fam').addEventListener('click',function(){ $('famBox').classList.toggle('hide', segVal('fam')!=='Sí'); }); $('cargaLogo').src=document.querySelector('header img').src;
   if (S.aviso) $('avisoLink').href = S.aviso; else $('avisoLink').removeAttribute('href');
   if (S.cartel) { var cu=lee('tms_rys_cartel'); return cu ? pintaCartel(cu) : ver('v-cartelpin'); }
   avisoGuardado('guardadoSin'); avisoGuardado('guardadoReg');
@@ -498,6 +519,10 @@ function registrar(){
   var d={reg:S.reg, nombre:$('nombre').value, paterno:$('paterno').value, materno:$('materno').value, telefono:$('tel').value,
     tipo:segVal('tipo'), reingreso:segVal('reing'), familiar:segVal('fam'), familiarArea:$('famArea').value, flota:$('flota').value, reclutador:$('reclutador').value, aviso:$('aviso').checked, foto:foto, fotoOrigen:fotoOrigen, fotoEdadSeg:fotoEdad};
   if(!segVal('reing') || !segVal('fam')) return msg('rmsg','Contesta si has trabajado antes en TMS y si tienes familiares trabajando aquí.');
+  if(!segVal('recom')) return msg('rmsg','Contesta si alguien de Grupo TMS te recomendó.');
+  if(!$('fechaPres').value) return msg('rmsg','Indica qué día te vas a presentar en TMS.');
+  if($('fechaPres').value < hoyISO()) return msg('rmsg','La fecha de presentación no puede ser antes de hoy.');
+  if(!IDS.ine_f && !IDS.lic_f) return msg('rmsg','Sube tu identificación: al menos el frente de tu INE o de tu licencia.');
   if(!foto) return msg('rmsg','Falta tu foto.');
   $('bReg').disabled=true; $('bReg').textContent='Registrando…';
   var rec=d.reclutador && d.reclutador!=='No sé' ? d.reclutador : 'por asignar';
@@ -507,6 +532,7 @@ function registrar(){
 function enviarRegistro(d){
   run('registrar',[d],function(r){
     $('bReg').disabled=false; $('bReg').textContent='Registrarme';
+    completar(r.link, d.tipo);
     $('okTit').textContent = r.retomado ? '¡Bienvenido de nuevo, '+r.nombre+'!' : '¡Listo, '+r.nombre+'!';
     $('okTxt').textContent = r.retomado ? 'Ya tenías un registro con nosotros: retomamos tu mismo expediente (intento '+r.intento+'). Este es tu nuevo QR personal; el anterior ya no sirve.' : 'Tu registro quedó guardado. Este es tu QR personal:';
     $('okFolio').textContent='Folio '+r.folio; qr($('qrPersonal'), r.link, 220); QRIMG.qrPersonal=null; setTimeout(function(){ armaQR('qrPersonal'); }, 500);
@@ -515,6 +541,32 @@ function enviarRegistro(d){
     $('okMio').href=r.link; $('okWa').href='https://wa.me/?text='+encodeURIComponent('Mi QR de Grupo TMS (folio '+r.folio+'): '+r.link);
     ver('v-ok');
   },function(e){ $('bReg').disabled=false; $('bReg').textContent='Registrarme'; msg('rmsg',e); });
+}
+
+/* ---------- identificación, fecha de presentación y Recomienda y Gana ---------- */
+var IDS={};
+function hoyISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function prepID(){
+  if($('fechaPres')) $('fechaPres').min=hoyISO();
+  Array.prototype.forEach.call(document.querySelectorAll('.idx input'), function(inp){
+    inp.addEventListener('change', function(){ var f=inp.files[0], k=inp.getAttribute('data-k'), lb=$('lb_'+k); if(!f) return;
+      var listo=function(d){ IDS[k]=d; lb.classList.add('ok'); lb.querySelector('span').textContent='✓ '+(/_r$/.test(k)?'Reverso':'Frente'); msg('idmsg',''); };
+      if(f.type==='application/pdf'){ if(f.size>8e6) return msg('idmsg','El PDF pesa mucho; mejor tómale foto.'); var rd=new FileReader(); rd.onload=function(){ listo(rd.result); }; rd.readAsDataURL(f); }
+      else reducir(f, 1600, listo);
+    });
+  });
+}
+function completar(link, tipo){
+  var u; try{ u=new URL(link); }catch(e){ return; }
+  var folio=u.searchParams.get('folio'), k=u.searchParams.get('k'), docs=[];
+  ['ine_f','ine_r','lic_f','lic_r'].forEach(function(x){ if(!IDS[x]) return; var kk=x; if(tipo!=='Directo' && x==='lic_f') kk='lic_e'; if(tipo!=='Directo' && x==='lic_r') return; docs.push({k:kk, data:IDS[x]}); });
+  var box=$('okIdEst'); if(!box){ box=document.createElement('div'); box.id='okIdEst'; box.className='msg'; $('okFolio').after(box); }
+  box.style.display='block'; box.textContent='⏳ Enviando tu identificación y avisando a vigilancia…';
+  run('completarRegistro',[folio,k,{docs:docs, fechaPres:$('fechaPres').value, recNom:$('recNom').value, recNum:$('recNum').value}],function(r){
+    var f=$('fechaPres').value.split('-');
+    box.innerHTML='✅ Identificación recibida. Vigilancia ya sabe que te presentas el <b>'+f[2]+'/'+f[1]+'/'+f[0]+'</b>: lleva esa misma identificación.';
+    IDS={};
+  },function(e){ box.textContent='⚠️ No se pudo enviar tu identificación ('+e+'). Súbela desde "Ver mi avance y subir documentos".'; }, true);
 }
 
 /* ---------- bienvenida: duración, reclutador y áreas ---------- */
