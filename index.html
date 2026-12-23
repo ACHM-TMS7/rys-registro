@@ -53,6 +53,13 @@ textarea{min-height:90px;resize:vertical}
 .esc{background:#fdf0d9;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px}.esc a{color:var(--az);font-weight:bold}
 .solo{background:#fdf0d9;border:1px solid #e6c98a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:12px;color:#5a3d00}
 .staff{background:#f4f1ec;border-style:dashed}
+.quien{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;column-gap:12px;text-align:left;width:100%;border-radius:16px;padding:16px;margin-top:12px;cursor:pointer;border:2px solid}
+.quien .qi{grid-row:span 2;font-size:38px;line-height:56px;text-align:center}.quien b{font-size:20px}.quien small{font-size:14px;line-height:1.35}
+.quien.asp{background:#eef8f1;border-color:#14833b;color:#0d5e2a}.quien.tms{background:#fff;border-color:var(--az);color:var(--az)}
+.cal{margin:2px 0 8px 32px;padding:10px 12px;background:#faf6ef;border-radius:10px;font-size:14px}
+.cal .st{display:flex;gap:4px;margin:6px 0}.cal .st button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;color:#d6c9b5;cursor:pointer;padding:0}.cal .st button.on{color:#c6983b}
+.cal textarea{min-height:60px;font-size:16px;font-family:inherit}.cal .btn{margin-top:8px;padding:10px}
+.cal .hecho{color:#0d5e2a}.cal .hecho span{color:#c6983b;font-size:20px;letter-spacing:2px}
 @keyframes lat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 .anillo{display:flex;align-items:center;gap:16px;margin:6px 0 10px}.anillo svg{flex:none}.anillo b{font-size:15px;color:var(--az)}
 .dprog{margin:4px 0 12px;font-size:14px}.pbar{height:8px;border-radius:5px;background:#efe6d8;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--az),var(--oro))}
@@ -204,6 +211,17 @@ textarea{min-height:90px;resize:vertical}
   <p class="small">Tu QR también queda guardado en este celular: cada vez que abras esta página aparecerá el botón <b>"Ver mi QR"</b>.</p>
 </section>
 
+<!-- 3b · ¿quién eres? (al abrir un QR personal) -->
+<section id="v-quien" class="hide">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:24px;margin-bottom:4px">¿Quién eres?</h2>
+    <p class="small" id="quienFolio" style="margin-top:0"></p>
+    <button class="quien asp" onclick="cargarMio()"><span class="qi">🙋</span><b>Soy el aspirante</b><small>Ver mi avance, subir mis documentos y calificar mi experiencia en cada etapa.</small></button>
+    <button class="quien tms" onclick="irEquipo()"><span class="qi">🔒</span><b>Soy del equipo TMS</b><small>Validar una etapa con el PIN de mi área.</small></button>
+    <p class="small" style="margin-top:12px">El aspirante nunca necesita PIN.</p>
+  </div>
+</section>
+
 <!-- 4 · página personal del aspirante -->
 <section id="v-mio" class="hide">
   <div class="card" id="mioQrCard" style="text-align:center">
@@ -226,10 +244,7 @@ textarea{min-height:90px;resize:vertical}
     <p class="small">Toca cada documento para tomarle foto. Revisamos que estén vigentes y que sean tuyos.</p>
     <div id="mioDocs"></div>
   </div>
-  <div class="card staff">
-    <p class="small" style="margin:0 0 4px"><b>Para el personal de TMS</b> (aspirante: no necesitas tocar este botón)</p>
-    <button class="btn sec" onclick="ver('v-pin')">🔒 Validar etapa · personal TMS</button>
-  </div>
+  <p class="small" style="text-align:center;margin:4px 0 18px"><a href="#" onclick="ver('v-quien');return false" style="color:var(--gr)">¿No eres el aspirante? Cambiar</a></p>
 </section>
 
 <!-- 5 · PIN del personal -->
@@ -238,7 +253,7 @@ textarea{min-height:90px;resize:vertical}
   <h2>Validar etapa</h2>
   <label>PIN de tu área (médico, psicólogo, manejo, reclutamiento…)</label><input type="password" id="pin" inputmode="numeric">
   <button class="btn" onclick="abrirVal()">Entrar</button>
-  <button class="btn sec" onclick="ver('v-mio')">Regresar</button>
+  <button class="btn sec" onclick="ver('v-quien')">Regresar</button>
   <div id="pmsg" class="msg"></div>
 </section>
 
@@ -315,11 +330,11 @@ var google={script:{get run(){ return mkRun(); }}};
 var $ = function(id){return document.getElementById(id);};
 var LISTA = [], TIPOS = {}, foto = null, fotoOrigen = '', fotoEdad = -1, stream = null, pinOk = '', audioData = '', rec = null, recT = null, vData = null;
 
-function ver(id){['v-sinqr','v-cartelpin','v-cartel','v-reg','v-ok','v-mio','v-pin','v-val','v-fin'].forEach(function(v){$(v).classList.toggle('hide', v!==id);}); window.scrollTo(0,0);}
+function ver(id){['v-sinqr','v-cartelpin','v-cartel','v-reg','v-ok','v-quien','v-mio','v-pin','v-val','v-fin'].forEach(function(v){$(v).classList.toggle('hide', v!==id);}); window.scrollTo(0,0);}
 function msg(id, t, cls){var e=$(id); e.className='msg '+(cls||'err'); e.textContent=t; if(!t) e.className='msg';}
 function seg(id){var b=$(id).querySelectorAll('button'); b.forEach(function(x){x.onclick=function(){b.forEach(function(y){y.classList.remove('on');}); x.classList.add('on'); if(id==='vRes') cambioEtapa();};});}
 function segVal(id){var x=$(id).querySelector('button.on'); return x?x.getAttribute('data-v'):'';}
-var CARGA={registrar:'Registrando tus datos…',estado:'Cargando tu avance…',abrirValidacion:'Abriendo expediente…',validar:'Guardando y moviendo la tarjeta…',subirDocumento:'Revisando el documento…',linkCartel:'Generando cartel…'};
+var CARGA={registrar:'Registrando tus datos…',estado:'Cargando tu avance…',abrirValidacion:'Abriendo expediente…',validar:'Guardando y moviendo la tarjeta…',subirDocumento:'Revisando el documento…',linkCartel:'Generando cartel…',calificar:'Enviando tu calificación…'};
 function carga(on,t){ $('cargaTxt').textContent=t||'Actualizando…'; $('carga').classList.toggle('on',!!on); }
 function run(fn, args, ok, fail, silencio){ if(!silencio) carga(true, CARGA[fn]);
   var r=google.script.run.withSuccessHandler(function(x){carga(false); ok(x);}).withFailureHandler(function(e){carga(false); fail(e && e.message ? e.message : String(e));}); r[fn].apply(r, args);}
@@ -338,7 +353,7 @@ function arrancar(){
   if (S.aviso) $('avisoLink').href = S.aviso; else $('avisoLink').removeAttribute('href');
   if (S.cartel) { var cu=lee('tms_rys_cartel'); return cu ? pintaCartel(cu) : ver('v-cartelpin'); }
   avisoGuardado('guardadoSin'); avisoGuardado('guardadoReg');
-  if (S.folio && S.clave) return cargarMio();
+  if (S.folio && S.clave) { $('quienFolio').textContent='Folio '+S.folio; return ver('v-quien'); }
   if (S.regOk) return ver('v-reg');
   ver('v-sinqr');
 }
@@ -543,10 +558,29 @@ function cargarMio(){
         (r.reclutador?' <b>'+esc(r.reclutador)+'</b>':'')+' para conocer el motivo y tus opciones.'+
         (r.telReclutamiento?'<a class="btn" href="https://wa.me/52'+esc(r.telReclutamiento)+'?text='+encodeURIComponent('Hola, soy '+r.nombre+' (folio '+S.folio+'). Quiero información sobre mi proceso en Grupo TMS.')+'" target="_blank">💬 Escribir a Reclutamiento</a>':'')+'</div>' : '';
     $('mioRuta').classList.toggle('hide', nc); $('mioDocsCard').classList.toggle('hide', nc);
-    $('mioRuta').innerHTML=r.ruta.map(function(p,i){return '<div class="paso'+(p.hecha?' h':'')+'"><i>'+(p.hecha?'✓':(i+1))+'</i>'+esc(p.etapa)+'</div>';}).join('');
+    RUTA=r.ruta||[]; CAL=r.cal||{}; pintaRuta();
     LISTA=r.lista||[]; docs('mioDocs','');
   },function(e){ $('mioNom').textContent=e; });
 }
+var RUTA=[], CAL={}, CALSEL={};
+function pintaRuta(){
+  var hechas=RUTA.filter(function(p){return p.hecha;}).length;
+  $('mioRuta').innerHTML=(hechas?'<p class="small" style="margin:6px 0 8px"><b>Califica cada etapa que ya pasaste.</b> Tu opinión llega a Reclutamiento y nos ayuda a mejorar.</p>':'')+
+    RUTA.map(function(p,i){ var h='<div class="paso'+(p.hecha?' h':'')+'"><i>'+(p.hecha?'✓':(i+1))+'</i>'+esc(p.etapa)+'</div>';
+      if(!p.hecha||!p.k) return h; var c=CAL[p.k];
+      if(c && !CALSEL['edit_'+p.k]) return h+'<div class="cal"><div class="hecho">Tu calificación: <span>'+'★'.repeat(c.e)+'☆'.repeat(5-c.e)+'</span> · ¡Gracias!</div>'+(c.c?'<div class="small">“'+esc(c.c)+'”</div>':'')+'<a href="#" onclick="CALSEL[\'edit_'+p.k+'\']=1;pintaRuta();return false" class="small">Cambiar</a></div>';
+      var n=CALSEL[p.k]||0;
+      return h+'<div class="cal"><b>¿Cómo te fue en esta etapa?</b><div class="st">'+[1,2,3,4,5].map(function(x){return '<button type="button" aria-label="'+x+' de 5" class="'+(x<=n?'on':'')+'" onclick="CALSEL[\''+p.k+'\']='+x+';pintaRuta()">★</button>';}).join('')+'</div>'+
+        '<textarea id="calTx_'+p.k+'" placeholder="Cuéntanos (opcional): trato, tiempos, claridad…" maxlength="500"></textarea>'+
+        '<button type="button" class="btn" onclick="calificarEtapa(\''+p.k+'\')">Enviar calificación</button><div id="calMsg_'+p.k+'" class="msg"></div></div>';
+    }).join('');
+}
+function calificarEtapa(k){
+  var n=CALSEL[k]||0, tx=$('calTx_'+k)?$('calTx_'+k).value:'';
+  if(!n) return msg('calMsg_'+k,'Elige de 1 a 5 estrellas.');
+  run('calificar',[S.folio,S.clave,k,n,tx],function(r){ CAL=r.cal||CAL; delete CALSEL[k]; delete CALSEL['edit_'+k]; pintaRuta(); toast('¡Gracias! Tu calificación se envió.','ok'); },function(e){ msg('calMsg_'+k,e); });
+}
+function irEquipo(){ ver('v-pin'); setTimeout(function(){ try{ $('pin').focus(); }catch(e){} },100); }
 function pintaDocs(id, docs){
   $(id).innerHTML = docs.length ? docs.map(function(d){return '<div class="doc"><span>'+esc(d.tipo)+'</span><span>'+esc(d.resultado)+'</span></div>';}).join('') : '<p class="small">Aún no hay documentos.</p>';
 }
