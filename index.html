@@ -200,7 +200,7 @@ textarea{min-height:90px;resize:vertical}
   <p class="small">Toma captura de pantalla de este QR. En cada etapa (entrevista, manejo, médico…) el personal de TMS lo escaneará para registrar tu avance.</p>
   <a class="btn" id="okMio" href="#">Ver mi avance y subir documentos</a>
   <a class="btn sec" id="okWa" href="#" target="_blank">Enviármelo por WhatsApp</a>
-  <button class="btn sec" onclick="bajarMiQR('qrPersonal')">Guardar imagen de mi QR</button>
+  <button class="btn sec" onclick="bajarMiQR('qrPersonal')">📲 Guardar mi QR en mis fotos</button><p class="small" style="text-align:center;margin:6px 0 0">Se abre el menú de tu celular: elige <b>«Guardar imagen»</b>.</p>
   <p class="small">Tu QR también queda guardado en este celular: cada vez que abras esta página aparecerá el botón <b>"Ver mi QR"</b>.</p>
 </section>
 
@@ -211,7 +211,7 @@ textarea{min-height:90px;resize:vertical}
     <p class="small" style="margin-top:0">Muéstralo en cada etapa para que el personal de TMS registre tu avance.</p>
     <div class="qr" id="mioQr"></div>
     <p style="font-weight:bold;margin:6px 0" id="mioQrFolio"></p>
-    <button class="btn sec" onclick="bajarMiQR('mioQr')">Guardar imagen de mi QR</button>
+    <button class="btn sec" onclick="bajarMiQR('mioQr')">📲 Guardar mi QR en mis fotos</button>
     <a class="btn sec" id="mioQrWa" href="#" target="_blank">Enviármelo por WhatsApp</a>
   </div>
   <div class="card">
@@ -371,8 +371,44 @@ function miGuardado(){ try{ var x=JSON.parse(lee('tms_rys_mio')||'null'); return
 function avisoGuardado(id){ var g=miGuardado(); if(!g||!$(id)) return;
   $(id).innerHTML='<div class="aviso-fin" style="margin-bottom:12px"><b>Ya te registraste en este celular'+(g.nombre?', '+esc(g.nombre):'')+'.</b><br>Folio '+esc(g.folio)+'<a class="btn" href="'+esc(g.link)+'">📱 Ver mi QR</a></div>';
 }
-function bajarMiQR(id){ var c=$(id).querySelector('canvas'), im=$(id).querySelector('img');
-  var a=document.createElement('a'); a.download='Mi QR Grupo TMS.png'; a.href=c?c.toDataURL('image/png'):(im?im.src:''); if(a.href) a.click();
+/* Guardar el QR en el carrete: imagen con marca TMS; en el celular se abre el menú de compartir (Guardar imagen → Fotos) */
+var QRIMG={};
+function armaQR(id, cb){
+  var c=$(id).querySelector('canvas'), im=$(id).querySelector('img'), src=c?c.toDataURL('image/png'):(im&&im.src);
+  if(!src){ if(cb) cb(null); return; }
+  var q=new Image(); q.onload=function(){
+    var W=1080,H=1350,k=document.createElement('canvas'); k.width=W; k.height=H; var x=k.getContext('2d');
+    x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#921820'; x.fillRect(0,0,W,24); x.fillStyle='#c6983b'; x.fillRect(0,24,W,8);
+    var lg=document.querySelector('header img'); if(lg&&lg.naturalWidth){ var lh=150, lw=lh*lg.naturalWidth/lg.naturalHeight; x.drawImage(lg,(W-lw)/2,70,lw,lh); }
+    x.imageSmoothingEnabled=false; x.drawImage(q,190,260,700,700);
+    var fe=$(id==='mioQr'?'mioQrFolio':'okFolio'), fol=fe?fe.textContent:'';
+    x.textAlign='center'; x.fillStyle='#921820'; x.font='bold 62px Arial, sans-serif'; x.fillText(fol,W/2,1060);
+    x.fillStyle='#5b5650'; x.font='38px Arial, sans-serif'; x.fillText('Muéstralo en cada etapa de tu proceso',W/2,1135); x.fillText('Reclutamiento y Selección · Grupo TMS',W/2,1190);
+    x.fillStyle='#921820'; x.fillRect(0,H-32,W,32);
+    var url=k.toDataURL('image/png');
+    k.toBlob(function(b){ QRIMG[id]={blob:b,url:url}; if(cb) cb(QRIMG[id]); },'image/png');
+  }; q.src=src;
+}
+function bajarMiQR(id){
+  var d=QRIMG[id];
+  if(!d){ armaQR(id,function(r){ if(r) muestraQR(r); }); return; }
+  try{
+    var f=new File([d.blob],'Mi QR Grupo TMS.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){
+      navigator.share({files:[f], title:'Mi QR Grupo TMS'}).catch(function(e){ if(!e || e.name!=='AbortError') muestraQR(d); });
+      return;
+    }
+  }catch(e){}
+  muestraQR(d);
+}
+function muestraQR(d){
+  var o=document.getElementById('qrFull');
+  if(!o){ o=document.createElement('div'); o.id='qrFull';
+    o.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(20,8,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center';
+    o.innerHTML='<img id="qrFullImg" alt="Mi QR Grupo TMS" style="max-width:100%;max-height:72vh;border-radius:12px;background:#fff;-webkit-touch-callout:default"><p style="color:#fff;font:bold 17px Arial;margin:14px 0 6px">Mantén presionada la imagen y toca «Agregar a Fotos» o «Guardar imagen».</p><a id="qrFullDl" download="Mi QR Grupo TMS.png" style="color:#f3d48f;font:15px Arial;margin:4px 0 12px">o descárgala aquí</a><button type="button" class="btn" style="width:auto;padding:12px 26px" onclick="document.getElementById(\'qrFull\').remove()">Listo</button>';
+    document.body.appendChild(o); }
+  document.getElementById('qrFullImg').src=d.url; document.getElementById('qrFullDl').href=d.url;
 }
 function bajarQR(){
   var c=$('qrCartel').querySelector('canvas'), im=$('qrCartel').querySelector('img');
@@ -458,7 +494,7 @@ function enviarRegistro(d){
     $('bReg').disabled=false; $('bReg').textContent='Registrarme';
     $('okTit').textContent = r.retomado ? '¡Bienvenido de nuevo, '+r.nombre+'!' : '¡Listo, '+r.nombre+'!';
     $('okTxt').textContent = r.retomado ? 'Ya tenías un registro con nosotros: retomamos tu mismo expediente (intento '+r.intento+'). Este es tu nuevo QR personal; el anterior ya no sirve.' : 'Tu registro quedó guardado. Este es tu QR personal:';
-    $('okFolio').textContent='Folio '+r.folio; qr($('qrPersonal'), r.link, 220);
+    $('okFolio').textContent='Folio '+r.folio; qr($('qrPersonal'), r.link, 220); QRIMG.qrPersonal=null; setTimeout(function(){ armaQR('qrPersonal'); }, 500);
     guarda('tms_rys_mio',{folio:r.folio, link:r.link, nombre:r.nombre});
     bienvenida('okBienv', d.reclutador, d.tipo);
     $('okMio').href=r.link; $('okWa').href='https://wa.me/?text='+encodeURIComponent('Mi QR de Grupo TMS (folio '+r.folio+'): '+r.link);
@@ -498,7 +534,7 @@ function cargarMio(){
     if(!$('mioBienv')){ var bx=document.createElement('div'); bx.className='card'; bx.id='mioBienv'; $('mioQrCard').after(bx); } bienvenida('mioBienv', r.reclutador, r.tipo);
     var miLink=S.url+'?folio='+encodeURIComponent(S.folio)+'&k='+encodeURIComponent(S.clave);
     var g0=miGuardado(); if(g0 && g0.folio===S.folio) guarda('tms_rys_mio',{folio:S.folio, link:miLink, nombre:r.nombre});   // solo en el celular del propio aspirante
-    qr($('mioQr'), miLink, 230); $('mioQrFolio').textContent='Folio '+S.folio;
+    qr($('mioQr'), miLink, 230); $('mioQrFolio').textContent='Folio '+S.folio; QRIMG.mioQr=null; setTimeout(function(){ armaQR('mioQr'); }, 500);
     $('mioQrWa').href='https://wa.me/?text='+encodeURIComponent('Mi QR de Grupo TMS (folio '+S.folio+'): '+miLink);
     $('mioEst').textContent='Folio '+S.folio+' · '+r.tipo+' · '+r.estado;
     var nc = r.estado==='No continúa';
