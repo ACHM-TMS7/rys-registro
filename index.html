@@ -51,6 +51,8 @@ textarea{min-height:90px;resize:vertical}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.areas figure{margin:0;background:#fff;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
 .areas img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.areas figcaption{padding:7px 9px;font-size:12px;color:var(--gr)}.areas figcaption b{display:block;color:var(--az);font-size:13px}
 .esc{background:#fdf0d9;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:8px}.esc a{color:var(--az);font-weight:bold}
+.solo{background:#fdf0d9;border:1px solid #e6c98a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:12px;color:#5a3d00}
+.staff{background:#f4f1ec;border-style:dashed}
 @keyframes lat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 .anillo{display:flex;align-items:center;gap:16px;margin:6px 0 10px}.anillo svg{flex:none}.anillo b{font-size:15px;color:var(--az)}
 .dprog{margin:4px 0 12px;font-size:14px}.pbar{height:8px;border-radius:5px;background:#efe6d8;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--az),var(--oro))}
@@ -116,7 +118,8 @@ textarea{min-height:90px;resize:vertical}
 
 <!-- 1 · cartel (solo Jefe de RYS) -->
 <section id="v-cartelpin" class="card hide">
-  <h2>Cartel de registro</h2>
+  <div class="solo">🔒 <b>Solo personal de Reclutamiento.</b> Esta pantalla sirve para abrir o imprimir el cartel.<br>¿Eres aspirante? <b>No necesitas ningún PIN</b>: escanea el QR del cartel que está en la entrada de Reclutamiento.</div>
+  <h2>Abrir el cartel de registro</h2>
   <label>PIN del Jefe de RYS</label><input type="password" id="cpin" inputmode="numeric">
   <button class="btn" onclick="abrirCartel()">Generar cartel</button>
   <div id="cmsg" class="msg"></div>
@@ -223,15 +226,17 @@ textarea{min-height:90px;resize:vertical}
     <p class="small">Toca cada documento para tomarle foto. Revisamos que estén vigentes y que sean tuyos.</p>
     <div id="mioDocs"></div>
   </div>
-  <div class="card">
-    <button class="btn sec" onclick="ver('v-pin')">Soy personal de TMS</button>
+  <div class="card staff">
+    <p class="small" style="margin:0 0 4px"><b>Para el personal de TMS</b> (aspirante: no necesitas tocar este botón)</p>
+    <button class="btn sec" onclick="ver('v-pin')">🔒 Validar etapa · personal TMS</button>
   </div>
 </section>
 
 <!-- 5 · PIN del personal -->
 <section id="v-pin" class="card hide">
+  <div class="solo">🔒 <b>Solo personal de TMS.</b> Si eres aspirante, toca <b>Regresar</b>: tú no necesitas PIN.</div>
   <h2>Validar etapa</h2>
-  <label>Tu PIN</label><input type="password" id="pin" inputmode="numeric">
+  <label>PIN de tu área (médico, psicólogo, manejo, reclutamiento…)</label><input type="password" id="pin" inputmode="numeric">
   <button class="btn" onclick="abrirVal()">Entrar</button>
   <button class="btn sec" onclick="ver('v-mio')">Regresar</button>
   <div id="pmsg" class="msg"></div>
