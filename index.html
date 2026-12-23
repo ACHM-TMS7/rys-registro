@@ -380,7 +380,28 @@ function tomarFoto(){
   var v=$('video'), w=v.videoWidth, h=v.videoHeight; if(!w) return;
   var esc_=Math.min(1, 1280/Math.max(w,h)), c=document.createElement('canvas'); c.width=Math.round(w*esc_); c.height=Math.round(h*esc_);
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  foto=c.toDataURL('image/jpeg',0.88); fotoOrigen='vivo'; fotoEdad=0; pararCamara(); mostrarFoto();
+  pararCamara(); marcaTMS(c.toDataURL('image/jpeg',0.92), function(d){ foto=d; fotoOrigen='vivo'; fotoEdad=0; mostrarFoto(); });
+}
+/* Marca de agua oficial: franja guinda con el logo de Grupo TMS, la fecha y la hora en que se tomó la foto */
+function marcaTMS(d, cb){
+  var im=new Image(); im.onload=function(){
+    var c=document.createElement('canvas'); c.width=im.width; c.height=im.height; var x=c.getContext('2d'); x.drawImage(im,0,0);
+    var W=c.width, H=c.height, lg=document.querySelector('img[src^="data:image/png"]');
+    var fh=Math.round(Math.max(W,H)*0.11), pad=Math.round(fh*0.14);
+    x.fillStyle='rgba(146,24,32,0.86)'; x.fillRect(0,H-fh,W,fh);
+    x.fillStyle='#c6983b'; x.fillRect(0,H-fh,W,Math.max(2,Math.round(fh*0.05)));
+    var lx=pad;
+    if(lg && lg.naturalWidth){ var lh=fh-2*pad, lw=Math.round(lh*lg.naturalWidth/lg.naturalHeight);
+      x.fillStyle='#ffffff'; x.fillRect(pad,H-fh+pad,lw+2*pad,lh); x.drawImage(lg,2*pad,H-fh+pad,lw,lh); lx=lw+4*pad; }
+    var ahora=new Date(), f2=function(n){return (n<10?'0':'')+n;};
+    var fecha=f2(ahora.getDate())+'/'+f2(ahora.getMonth()+1)+'/'+ahora.getFullYear()+' '+f2(ahora.getHours())+':'+f2(ahora.getMinutes());
+    x.fillStyle='#ffffff'; x.textBaseline='middle';
+    x.font='bold '+Math.round(fh*0.30)+'px Arial, sans-serif'; x.fillText('Grupo TMS · Registro de aspirante', lx, H-fh*0.62);
+    x.font=Math.round(fh*0.24)+'px Arial, sans-serif'; x.fillText('Foto tomada el '+fecha, lx, H-fh*0.27);
+    /* logo tenue en la esquina superior, como sello */
+    if(lg && lg.naturalWidth){ var sw=Math.round(W*0.18), sh=Math.round(sw*lg.naturalHeight/lg.naturalWidth); x.globalAlpha=0.35; x.drawImage(lg,W-sw-pad,pad,sw,sh); x.globalAlpha=1; }
+    cb(c.toDataURL('image/jpeg',0.88));
+  }; im.src=d;
 }
 function pararCamara(){ if(stream){stream.getTracks().forEach(function(t){t.stop();}); stream=null;} }
 function mostrarFoto(){ $('fotoPrev').src=foto; $('fotoPrev').classList.remove('hide'); $('video').classList.add('hide'); $('guia').classList.add('hide');
@@ -391,7 +412,7 @@ $('fotoAlt').onchange = function(){
   var f=this.files[0]; if(!f) return;
   var edad=Math.round((Date.now()-f.lastModified)/1000);
   if (!(edad>=0 && edad<=180)) { foto=null; return msg('fmsg','Esa foto no se tomó en este momento (parece de la galería). Tómala de nuevo con la cámara.'); }
-  reducir(f, 1280, function(d){ foto=d; fotoOrigen='telefono'; fotoEdad=edad; mostrarFoto(); });
+  reducir(f, 1280, function(d){ marcaTMS(d, function(d2){ foto=d2; fotoOrigen='telefono'; fotoEdad=edad; mostrarFoto(); }); });
 };
 function reducir(f, max, cb){
   var r=new FileReader(); r.onload=function(){ var im=new Image(); im.onload=function(){ var k=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas');
